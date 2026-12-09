@@ -223,6 +223,9 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
 
+# The domain this site moved from. Webmentions addressed to it still count.
+PREVIOUS_SITE_URL = "https://antoniosantos.io"
+
 # Feeds only include items published from this date or time on, so that moving
 # domains or importing old content does not fill subscribers' readers.
 FEED_START = None

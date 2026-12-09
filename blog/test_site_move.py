@@ -4,7 +4,10 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from webmentions.models import Webmention
+
 from .models import Note, Post
+from .tests import TEST_STORAGES
 
 
 class FeedStartTests(TestCase):
@@ -52,3 +55,24 @@ class OtolockRedirectTests(TestCase):
                     self.client.get(old), new,
                     status_code=301, fetch_redirect_response=False,
                 )
+
+
+@override_settings(
+    STORAGES=TEST_STORAGES,
+    SITE_URL="https://new.example",
+    PREVIOUS_SITE_URL="https://old.example",
+)
+class MovedWebmentionTests(TestCase):
+    def test_post_shows_mentions_of_its_old_address(self):
+        Post.objects.create(
+            title="Post", slug="post", body="Body", status=Post.PUBLISHED
+        )
+        Webmention.objects.create(
+            source_url="https://friend.example/reply",
+            target_url="https://old.example/post/",
+            status=Webmention.APPROVED,
+        )
+
+        response = self.client.get("/post/")
+
+        self.assertContains(response, "https://friend.example/reply")

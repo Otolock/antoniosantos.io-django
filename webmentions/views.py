@@ -74,9 +74,12 @@ def _validate_request_urls(source, target):
 
 def _validate_target_accepts_webmentions(target):
     parsed_target = urlparse(target)
-    parsed_site = urlparse(settings.SITE_URL)
+    site_netlocs = {
+        _normalized_netloc(urlparse(url))
+        for url in (settings.SITE_URL, settings.PREVIOUS_SITE_URL)
+    }
 
-    if _normalized_netloc(parsed_target) != _normalized_netloc(parsed_site):
+    if _normalized_netloc(parsed_target) not in site_netlocs:
         raise WebmentionValidationError("Target URL is not on this site.")
 
     try:

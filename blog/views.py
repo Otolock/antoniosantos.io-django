@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import F
 from django.http import Http404, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -108,7 +109,13 @@ def post_detail(request, slug):
 
     canonical_url = request.build_absolute_uri(post.get_absolute_url())
     webmentions = Webmention.objects.filter(
-        target_url=canonical_url,
+        target_url__in=[
+            canonical_url,
+            *(
+                f"{base}{post.get_absolute_url()}"
+                for base in (settings.SITE_URL, settings.PREVIOUS_SITE_URL)
+            ),
+        ],
         status=Webmention.APPROVED,
     ).order_by("created_at")
     return render(
