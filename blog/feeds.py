@@ -36,6 +36,13 @@ def site_url(path):
     return f"{settings.SITE_URL}{path}"
 
 
+def in_feed(queryset):
+    queryset = queryset.filter(published_at__lte=timezone.now())
+    if settings.FEED_START:
+        queryset = queryset.filter(published_at__gte=settings.FEED_START)
+    return queryset
+
+
 class FullContentRssFeed(Rss201rev2Feed):
     """RSS 2.0 with widely supported full-content and media extensions."""
 
@@ -73,13 +80,9 @@ class LatestPostsFeed(Feed):
         return site_url("/rss.xml")
 
     def items(self):
-        posts = Post.objects.filter(
-            status=Post.PUBLISHED, published_at__lte=timezone.now()
-        )
-        notes = Note.objects.filter(
-            status=Note.PUBLISHED, published_at__lte=timezone.now()
-        )
-        sightings = Sighting.objects.published().with_primary_photo()
+        posts = in_feed(Post.objects.filter(status=Post.PUBLISHED))
+        notes = in_feed(Note.objects.filter(status=Note.PUBLISHED))
+        sightings = in_feed(Sighting.objects.published().with_primary_photo())
         return sorted(
             [*posts, *notes, *sightings],
             key=lambda item: item.published_at,
@@ -137,7 +140,4 @@ class PostsOnlyFeed(LatestPostsFeed):
         return site_url("/posts.rss.xml")
 
     def items(self):
-        return Post.objects.filter(
-            status=Post.PUBLISHED,
-            published_at__lte=timezone.now(),
-        )
+        return in_feed(Post.objects.filter(status=Post.PUBLISHED))

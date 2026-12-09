@@ -1,8 +1,9 @@
 from django.db.models import F
-from django.http import HttpResponseNotAllowed, JsonResponse
+from django.http import Http404, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 
 from birdex.models import Sighting
 
@@ -141,6 +142,14 @@ def note_detail(request, slug):
 
 
 def legacy_post_redirect(request, slug):
+    return redirect("blog:post_detail", slug=slug, permanent=True)
+
+
+def otolock_post_redirect(request, name):
+    # Eleventy used the filename as is, including any spaces.
+    slug = slugify(name)
+    if not slug:
+        raise Http404
     return redirect("blog:post_detail", slug=slug, permanent=True)
 
 

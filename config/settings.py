@@ -11,7 +11,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -68,11 +70,13 @@ if not SECRET_KEY:
         raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false.")
 
 ALLOWED_HOSTS = [
+    "otolock.net",
     "antoniosantos.io",
     "127.0.0.1",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
+    "https://otolock.net",
     "https://antoniosantos.io",
 ]
 
@@ -217,6 +221,15 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
 SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", not DEBUG)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+
+# Feeds only include items published from this date or time on, so that moving
+# domains or importing old content does not fill subscribers' readers.
+FEED_START = None
+if os.environ.get("FEED_START"):
+    FEED_START = datetime.fromisoformat(os.environ["FEED_START"])
+    if FEED_START.tzinfo is None:
+        FEED_START = FEED_START.replace(tzinfo=ZoneInfo(TIME_ZONE))
 
 
 # LLM description generation

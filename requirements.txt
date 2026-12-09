@@ -4,3 +4,4 @@ django-storages[s3]==1.14.6
 Markdown==3.8.2
 Pillow==12.3.0
 requests==2.34.2
+PyYAML==6.0.3
