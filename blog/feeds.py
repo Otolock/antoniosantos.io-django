@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from birdex.models import Sighting
 
-from .models import Note, Post
+from .models import Post
 
 
 LEGACY_RSS_GUID_SLUGS = {
@@ -71,7 +71,7 @@ class FullContentRssFeed(Rss201rev2Feed):
 class LatestPostsFeed(Feed):
     feed_type = FullContentRssFeed
     title = "Antonio Santos"
-    description = "Latest posts, notes, and bird sightings"
+    description = "Latest posts and bird sightings"
 
     def link(self):
         return site_url("/")
@@ -81,17 +81,14 @@ class LatestPostsFeed(Feed):
 
     def items(self):
         posts = in_feed(Post.objects.filter(status=Post.PUBLISHED))
-        notes = in_feed(Note.objects.filter(status=Note.PUBLISHED))
         sightings = in_feed(Sighting.objects.published().with_primary_photo())
         return sorted(
-            [*posts, *notes, *sightings],
+            [*posts, *sightings],
             key=lambda item: item.published_at,
             reverse=True,
         )[:20]
 
     def item_title(self, item):
-        if isinstance(item, Note):
-            return item.display_title
         if isinstance(item, Sighting):
             return f"{item.bird.common_name} sighting"
         return item.title

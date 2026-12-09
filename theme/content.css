@@ -49,60 +49,43 @@
     gap: var(--spacing);
   }
 
-  .home-post-list {
+  .post-rows {
     display: flex;
     flex-direction: column;
-    border-block: 1px solid var(--color-border);
+    gap: calc(var(--spacing) * 3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .home-post-list > li {
-    display: block;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .post-row {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 4);
   }
 
-  .home-post-list > li + li {
-    border-top: 1px solid var(--color-border);
+  .post-row-date {
+    flex: none;
+    width: 12ch;
   }
 
-  .home-post-list .post-list-item {
-    display: grid;
-    grid-template-areas:
-      "date"
-      "title"
-      "summary";
-    gap: var(--spacing);
-    padding-block: calc(var(--spacing) * 4);
-  }
-
-  .home-post-date {
-    grid-area: date;
-  }
-
-  .home-post-title {
-    grid-area: title;
+  .month-heading {
+    color: var(--color-text-strong);
     font-weight: var(--font-weight-bold);
+    margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
   }
 
-  .home-post-list .p-summary {
-    grid-area: summary;
-    color: var(--color-text-muted);
-    line-height: var(--leading-compact);
+  .post-rows-short-date .post-row-date {
+    width: 2ch;
   }
 
-  @media (min-width: 40rem) {
-    .home-post-list .post-list-item {
-      grid-template-areas:
-        "date title"
-        ". summary";
-      grid-template-columns: 8.5rem minmax(0, 1fr);
-      column-gap: calc(var(--spacing) * 5);
-      padding-block: calc(var(--spacing) * 5);
-    }
+  .post-row-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .post-row-title:hover {
+    text-decoration: underline;
   }
 
   .home-note-list {
@@ -138,78 +121,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-small);
     white-space: nowrap;
-  }
-
-  .home-sighting-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--spacing) * 3);
-  }
-
-  .home-sighting {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-  }
-
-  .home-sighting-link {
-    display: grid;
-    flex: 1;
-    color: var(--color-text);
-    text-decoration: none;
-    transition:
-      border-color var(--default-transition-duration)
-      var(--default-transition-timing-function),
-      background-color var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
-  .home-sighting-media .card-photo-link {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-  }
-
-  .home-sighting-link:hover {
-    background: var(--color-accent-soft);
-  }
-
-  .home-sighting-photo {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 4 / 3;
-    background: var(--color-surface-raised);
-    object-fit: cover;
-  }
-
-  .home-sighting-media figcaption {
-    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5);
-  }
-
-  .home-sighting-body {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--spacing);
-    padding: calc(var(--spacing) * 3.5);
-  }
-
-  .home-sighting-body .p-name {
-    color: var(--color-text-strong);
-  }
-
-  .home-sighting-meta {
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  @media (min-width: 38rem) {
-    .home-sighting-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 
   .home-index-links {
@@ -249,6 +160,7 @@
 
   .note-date a,
   .post-list-title a,
+  .post-row-title,
   .h-feed > .h-entry > :where(h2, h3) a,
   .post-reply a,
   .text-link {
@@ -264,6 +176,7 @@
 
   .note-date a:hover,
   .post-list-title a:hover,
+  .post-row-title:hover,
   .h-feed > .h-entry > :where(h2, h3) a:hover,
   .post-reply a:hover,
   .post-reply-link:hover,

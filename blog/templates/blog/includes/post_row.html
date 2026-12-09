@@ -1,0 +1,6 @@
+<li>
+    <article class="h-entry post-row">
+        <time class="dt-published post-date post-row-date" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:date_format }}</time>
+        <a class="p-name u-url post-row-title" href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+    </article>
+</li>

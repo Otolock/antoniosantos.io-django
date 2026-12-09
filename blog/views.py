@@ -6,8 +6,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from birdex.models import Sighting
-
 from .models import Note, Post, PostMedia, Tag
 from webmentions.models import Webmention
 
@@ -35,18 +33,8 @@ def published_entries():
 
 
 def home(request):
-    posts = published_posts()[:5]
-    notes = published_notes()[:3]
-    sightings = (
-        Sighting.objects.published()
-        .with_primary_photo()
-        .order_by("-published_at")[:3]
-    )
-    return render(
-        request,
-        "blog/home.html",
-        {"posts": posts, "notes": notes, "sightings": sightings},
-    )
+    posts = published_posts()[:10]
+    return render(request, "blog/home.html", {"posts": posts})
 
 
 def archive(request):

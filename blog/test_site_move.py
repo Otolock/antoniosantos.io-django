@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from webmentions.models import Webmention
 
-from .models import Note, Post
+from .models import Post
 from .tests import TEST_STORAGES
 
 
@@ -19,10 +19,6 @@ class FeedStartTests(TestCase):
                 title=slug, slug=slug, body="Body",
                 status=Post.PUBLISHED, published_at=published_at,
             )
-            Note.objects.create(
-                slug=f"{slug}-note", body="Body",
-                status=Note.PUBLISHED, published_at=published_at,
-            )
 
         with override_settings(FEED_START=now - timedelta(days=5)):
             everything = self.client.get(reverse("blog:rss")).content.decode()
@@ -31,8 +27,6 @@ class FeedStartTests(TestCase):
         for content in (everything, posts):
             self.assertIn("/new/</link>", content)
             self.assertNotIn("/old/</link>", content)
-        self.assertIn("/notes/new-note/", everything)
-        self.assertNotIn("/notes/old-note/", everything)
 
 
 class OtolockRedirectTests(TestCase):

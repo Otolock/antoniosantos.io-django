@@ -1,3 +1,5 @@
+from datetime import datetime, timezone as dt_timezone
+
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -220,9 +222,9 @@ class PostViewTests(TestCase):
         self.assertNotContains(response, "Draft post")
         self.assertNotContains(response, "Scheduled post")
 
-    def test_home_shows_about_and_latest_five_posts(self):
+    def test_home_shows_about_and_latest_ten_posts(self):
         now = timezone.now()
-        for index in range(6):
+        for index in range(11):
             self.make_post(
                 title=f"Post {index + 1}",
                 slug=f"post-{index + 1}",
@@ -234,9 +236,9 @@ class PostViewTests(TestCase):
         self.assertContains(response, "Hi, I'm")
         self.assertContains(response, "Antonio Santos")
         self.assertContains(response, reverse("blog:archive"))
-        for index in range(5):
+        for index in range(10):
             self.assertContains(response, f"Post {index + 1}")
-        self.assertNotContains(response, "Post 6")
+        self.assertNotContains(response, "Post 11")
 
     def test_home_marks_latest_posts_as_microformats_feed_entries(self):
         self.make_post()
@@ -245,84 +247,53 @@ class PostViewTests(TestCase):
 
         self.assertContains(response, 'class="h-feed home-section"')
         self.assertContains(response, 'class="p-name section-heading"')
-        self.assertContains(response, 'class="h-entry post-list-item"')
-        self.assertContains(response, 'class="p-name u-url"')
-        self.assertContains(response, 'class="dt-published"')
-        self.assertContains(response, 'class="p-summary"')
+        self.assertContains(response, 'class="h-entry post-row"')
+        self.assertContains(response, 'class="p-name u-url post-row-title"')
+        self.assertContains(response, 'class="dt-published post-date post-row-date"')
 
-    def test_home_shows_post_dates_and_summaries(self):
+    def test_home_lists_posts_as_date_and_title_only(self):
         self.make_post(description="A little context for the post.")
 
         response = self.client.get(reverse("blog:home"))
 
-        self.assertContains(response, 'class="post-date home-post-date"')
-        self.assertContains(
-            response,
-            '<p class="p-summary">A little context for the post.</p>',
-            html=True,
+        self.assertContains(response, "Live post")
+        self.assertNotContains(response, "A little context for the post.")
+
+    def test_archive_groups_posts_by_local_year_and_month(self):
+        # January 1 in UTC is still December 31 in the site's time zone.
+        self.make_post(
+            published_at=datetime(2026, 1, 1, 2, tzinfo=dt_timezone.utc),
         )
 
-    def test_home_renders_notes_as_timestamped_content(self):
-        note = Note.objects.create(
-            slug="note-2026-07-14-0930",
-            body="A **quick** note.",
+        response = self.client.get(reverse("blog:archive"))
+
+        self.assertContains(response, 'id="year-2025"')
+        self.assertContains(response, '<h3 class="month-heading">December</h3>')
+        self.assertContains(response, ">31</time>")
+
+    def test_home_shows_posts_without_notes_or_bird_sightings(self):
+        Note.objects.create(
+            body="A quick note.",
             status=Note.PUBLISHED,
             published_at=timezone.now(),
         )
-
-        response = self.client.get(reverse("blog:home"))
-
-        self.assertContains(response, "Recent notes")
-        self.assertContains(response, 'class="h-entry home-note"')
-        self.assertContains(response, "A quick note.")
-        self.assertNotContains(response, "note-list-item")
-        self.assertContains(response, note.get_absolute_url())
-
-    def test_home_renders_recent_bird_sightings_with_a_photo(self):
         bird = Bird.objects.create(
             common_name="Puerto Rican Tody",
             scientific_name="Todus mexicanus",
             slug="puerto-rican-tody",
         )
-        sighting = Sighting.objects.create(
-            bird=bird,
-            date="2026-08-12",
-            location="Cabo Rojo",
-            status=Sighting.Status.PUBLISHED,
-        )
-        photo = SightingPhoto.objects.create(
-            sighting=sighting,
-            image="birdex/photos/tody.jpg",
-            is_featured=True,
-        )
-
-        response = self.client.get(reverse("blog:home"))
-
-        self.assertContains(response, "Recent bird sightings")
-        self.assertContains(response, bird.common_name)
-        self.assertContains(response, "Cabo Rojo")
-        self.assertContains(response, sighting.get_absolute_url())
-        self.assertContains(response, photo.image.url)
-        self.assertNotContains(response, f'href="{photo.image.url}"')
-        self.assertContains(response, "1 photo")
-        self.assertContains(response, PHOTO_LICENSE_URL)
-
-    def test_home_excludes_scheduled_bird_sightings(self):
-        bird = Bird.objects.create(
-            common_name="Bananaquit",
-            scientific_name="Coereba flaveola",
-            slug="bananaquit",
-        )
         Sighting.objects.create(
             bird=bird,
             date="2026-08-12",
             status=Sighting.Status.PUBLISHED,
-            published_at=timezone.now() + timezone.timedelta(days=1),
         )
 
         response = self.client.get(reverse("blog:home"))
 
+        self.assertNotContains(response, "A quick note.")
         self.assertNotContains(response, bird.common_name)
+        self.assertNotContains(response, reverse("blog:notes"))
+        self.assertContains(response, reverse("birdex:home"))
 
     def test_archive_lists_all_published_posts_with_current_publish_dates(self):
         self.make_post()
@@ -360,14 +331,13 @@ class PostViewTests(TestCase):
 
         response = self.client.get(reverse("blog:archive"))
 
-        self.assertContains(response, 'class="h-feed post-list"')
+        self.assertContains(response, 'class="h-feed"')
         self.assertContains(
             response,
-            'class="h-entry post-list-item with-divider"',
+            'class="h-entry post-row"',
         )
-        self.assertContains(response, 'class="dt-published"')
-        self.assertContains(response, 'class="p-name u-url"')
-        self.assertContains(response, 'class="p-summary"')
+        self.assertContains(response, 'class="dt-published post-date post-row-date"')
+        self.assertContains(response, 'class="p-name u-url post-row-title"')
 
     def test_notes_index_lists_only_published_notes(self):
         live_note = Note.objects.create(
@@ -853,7 +823,7 @@ class LatestPostsFeedTests(TestCase):
         self.assertContains(response, "Post 20")
 
     @override_settings(ALLOWED_HOSTS=["example.com"], SITE_URL="https://example.com")
-    def test_rss_includes_published_notes(self):
+    def test_rss_excludes_published_notes(self):
         note = Note.objects.create(
             body="A quick note.",
             status=Note.PUBLISHED,
@@ -862,8 +832,8 @@ class LatestPostsFeedTests(TestCase):
 
         response = self.client.get(reverse("blog:rss"), HTTP_HOST="example.com")
 
-        self.assertContains(response, "A quick note.")
-        self.assertContains(response, f"https://example.com{note.get_absolute_url()}")
+        self.assertNotContains(response, "A quick note.")
+        self.assertNotContains(response, note.get_absolute_url())
 
     @override_settings(
         ALLOWED_HOSTS=["example.com"],

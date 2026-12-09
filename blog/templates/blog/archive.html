@@ -12,27 +12,23 @@ Archive
     </p>
 </section>
 
-<section class="h-feed post-list">
-    {% for post in posts %}
-        <article class="h-entry post-list-item with-divider">
-            <p class="post-date">
-                <time class="dt-published" datetime="{{ post.published_at|date:'c' }}">
-                    {{ post.published_at|date:"F j, Y" }}
-                </time>
-            </p>
-
-            <h2 class="post-list-title">
-                <a class="p-name u-url" href="{% url 'blog:post_detail' post.slug %}">
-                    {{ post.title }}
-                </a>
-            </h2>
-
-            {% if post.description %}
-                <p class="p-summary">{{ post.description }}</p>
-            {% endif %}
-        </article>
+<div class="h-feed">
+    {% regroup posts by published_at|date:"Y" as years %}
+    {% for year in years %}
+        <section aria-labelledby="year-{{ year.grouper }}">
+            <h2 class="section-heading" id="year-{{ year.grouper }}">{{ year.grouper }}</h2>
+            {% regroup year.list by published_at|date:"F" as months %}
+            {% for month in months %}
+                <h3 class="month-heading">{{ month.grouper }}</h3>
+                <ul class="post-rows post-rows-short-date">
+                    {% for post in month.list %}
+                        {% include "blog/includes/post_row.html" with date_format="d" %}
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+        </section>
     {% empty %}
         <p>No posts yet.</p>
     {% endfor %}
-</section>
+</div>
 {% endblock %}
