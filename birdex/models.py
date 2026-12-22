@@ -7,6 +7,8 @@ from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils import timezone
 
+from blog.photo_metadata import stripped_upload
+
 
 def birdex_storage():
     return storages["birdex"]
@@ -180,3 +182,16 @@ class SightingPhoto(models.Model):
 
     def __str__(self):
         return f"{self.sighting.bird.common_name} photo"
+
+    def clean(self):
+        super().clean()
+        self._strip_metadata()
+
+    def save(self, *args, **kwargs):
+        self._strip_metadata()
+        super().save(*args, **kwargs)
+
+    def _strip_metadata(self):
+        cleaned = stripped_upload(self.image)
+        if cleaned:
+            self.image = cleaned

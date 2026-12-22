@@ -25,6 +25,9 @@ ACCEPTED_STATIC_TARGETS = {
 }
 
 
+MODERATED_STATUSES = {Webmention.APPROVED, Webmention.SPAM}
+
+
 @csrf_exempt
 @require_POST
 def receive_webmention(request):
@@ -48,18 +51,11 @@ def receive_webmention(request):
 
     if not result.links_to_target:
         status = Webmention.DELETED if result.source_deleted else Webmention.REJECTED
-        Webmention.objects.update_or_create(
-            source_url=source,
-            target_url=target,
-            defaults={"status": status},
-        )
+        # A source that really drops its link may withdraw an approved mention.
+        _record_status(source, target, status, keep={Webmention.SPAM})
         return HttpResponseBadRequest("Source does not link to target.")
 
-    Webmention.objects.update_or_create(
-        source_url=source,
-        target_url=target,
-        defaults={"status": Webmention.PENDING},
-    )
+    _record_status(source, target, Webmention.PENDING, keep=MODERATED_STATUSES)
 
     return HttpResponse("Webmention accepted.")
 
@@ -122,8 +118,19 @@ def _mark_rejected(source, target):
     except WebmentionValidationError:
         return
 
-    Webmention.objects.update_or_create(
+    _record_status(source, target, Webmention.REJECTED, keep=MODERATED_STATUSES)
+
+
+def _record_status(source, target, status, *, keep):
+    """Set a mention's status without undoing moderation listed in keep.
+
+    Anyone can resubmit a mention, so resubmitting must not override the admin.
+    """
+    mention, created = Webmention.objects.get_or_create(
         source_url=source,
         target_url=target,
-        defaults={"status": Webmention.REJECTED},
+        defaults={"status": status},
     )
+    if not created and mention.status not in keep:
+        mention.status = status
+        mention.save(update_fields=["status"])

@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.http import HttpResponseNotAllowed, JsonResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
@@ -238,7 +239,11 @@ class PostMediaAdmin(admin.ModelAdmin):
 
             stem = Path(upload.name).stem
             title = re.sub(r"[_-]+", " ", stem).strip() or "Untitled photo"
-            media = PostMedia.objects.create(title=title[:200], file=upload)
+            try:
+                media = PostMedia.objects.create(title=title[:200], file=upload)
+            except ValidationError as error:
+                errors.append(f"{upload.name}: {' '.join(error.messages)}")
+                continue
             created.append(self._serialize_media(media))
 
         if not created:

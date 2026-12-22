@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from .html import render_markdown
+from .photo_metadata import stripped_upload
 
 
 RESERVED_POST_SLUGS = {
@@ -309,7 +310,18 @@ class PostMedia(models.Model):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        super().clean()
+        self._strip_metadata()
+
+    def _strip_metadata(self):
+        cleaned = stripped_upload(self.file)
+        if cleaned:
+            self.file = cleaned
+
     def save(self, *args, **kwargs):
+        self._strip_metadata()
+
         if not self.slug:
             self.slug = self._generate_unique_slug()
 

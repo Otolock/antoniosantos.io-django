@@ -2,7 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .env
-db.sqlite3
+*.sqlite3*
 node_modules/
 staticfiles/
 media/

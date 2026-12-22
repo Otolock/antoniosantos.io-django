@@ -1,3 +1,4 @@
+import io
 import re
 import tempfile
 from io import StringIO
@@ -11,6 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import patch
+from PIL import Image
 
 from .models import Bird, Sighting, SightingPhoto, birdex_photo_upload_to
 
@@ -426,3 +428,19 @@ class BirdexMediaRobotsTests(TestCase):
             self.assertIn("Content-Signal: search=yes, ai-train=no", content)
             self.assertIn("User-agent: GPTBot\nDisallow: /", content)
             self.assertIn("Published /media/robots.txt", output.getvalue())
+
+
+class BirdexPhotoMetadataTests(TestCase):
+    def test_uploaded_photo_loses_its_location(self):
+        exif = Image.Exif()
+        exif.get_ifd(0x8825)[1] = "N"
+        buffer = io.BytesIO()
+        Image.new("RGB", (4, 4)).save(buffer, "JPEG", exif=exif.tobytes())
+        photo = SightingPhoto(
+            image=SimpleUploadedFile("bird.jpg", buffer.getvalue(), "image/jpeg")
+        )
+
+        photo.clean()
+
+        with Image.open(io.BytesIO(photo.image.read())) as cleaned:
+            self.assertNotIn(0x8825, cleaned.getexif())

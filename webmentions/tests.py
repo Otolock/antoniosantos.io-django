@@ -154,6 +154,53 @@ class ReceiveWebmentionTests(TestCase):
 
     @override_settings(SITE_URL="https://example.com")
     @patch("webmentions.views.verify_source_links_to_target")
+    def test_resubmitting_does_not_undo_moderation(self, verify):
+        outcomes = {
+            "verified": {"return_value": SourceVerificationResult(True)},
+            "fetch failed": {"side_effect": WebmentionValidationError("Nope.")},
+        }
+        mention = Webmention.objects.create(
+            source_url=self.source, target_url=self.target
+        )
+
+        for status in (Webmention.APPROVED, Webmention.SPAM):
+            for name, outcome in outcomes.items():
+                with self.subTest(status=status, outcome=name):
+                    Webmention.objects.update(status=status)
+                    verify.reset_mock(return_value=True, side_effect=True)
+                    verify.configure_mock(**outcome)
+
+                    self.client.post(
+                        self.url, {"source": self.source, "target": self.target}
+                    )
+
+                    mention.refresh_from_db()
+                    self.assertEqual(mention.status, status)
+
+    @override_settings(SITE_URL="https://example.com")
+    @patch("webmentions.views.verify_source_links_to_target")
+    def test_removed_link_withdraws_approved_mention_but_not_spam(self, verify):
+        verify.return_value = SourceVerificationResult(False)
+        mention = Webmention.objects.create(
+            source_url=self.source, target_url=self.target
+        )
+
+        for before, after in (
+            (Webmention.APPROVED, Webmention.REJECTED),
+            (Webmention.SPAM, Webmention.SPAM),
+        ):
+            with self.subTest(before=before):
+                Webmention.objects.update(status=before)
+
+                self.client.post(
+                    self.url, {"source": self.source, "target": self.target}
+                )
+
+                mention.refresh_from_db()
+                self.assertEqual(mention.status, after)
+
+    @override_settings(SITE_URL="https://example.com")
+    @patch("webmentions.views.verify_source_links_to_target")
     def test_rejects_missing_source_or_target(self, verify):
         response = self.client.post(self.url, {"source": self.source})
 
