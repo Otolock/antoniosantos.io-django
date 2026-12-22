@@ -10,63 +10,67 @@ Now
 
     <p class="post-date italic">
         Last Updated:
-        <time class="dt-updated" datetime="2026-07-10">July 10, 2026</time>
+        <time class="dt-updated" datetime="{{ last_updated|date:'Y-m-d' }}">{{ last_updated|date:"F j, Y" }}</time>
+        <data class="u-url" value="{% url 'blog:now' %}"></data>
+        <span class="p-author h-card"><data class="p-name" value="Antonio Santos"></data><data class="u-url" value="{% url 'blog:home' %}"></data></span>
     </p>
 
-    <p>
-        Welcome to my Now page! This is a snapshot of what I'm currently working on, learning, and exploring. I update this page regularly to share my current interests and projects.
-    </p>
-
-    <section class="content-section">
-        <h2 class="section-heading">Coding</h2>
+    <div class="e-content now-content">
         <p>
-            I downloaded PICO-8 this week, and I'm getting into game
-            development. I don't have any ideas I want to work on, but I'm
-            hoping to get some inspiration while learning the basics of game
-            development.
+            Welcome to my Now page! This is a snapshot of what I'm currently working on, learning, and exploring. I update this page regularly to share my current interests and projects.
         </p>
-    </section>
 
-    <section class="content-section">
-        <h2 class="section-heading">Writing</h2>
-        <p>
-            I'm currently focused on writing in this blog. I feel like I've finally
-            found my groove with the topics I want to cover, and I'm excited to
-            share my thoughts and experiences with you. Expect more posts on
-            technology, photography, travel, and personal reflections.
-        </p>
-    </section>
-
-    <section class="content-section">
-        <h2 class="section-heading">Reading</h2>
-
-        <div class="reading-current">
-            <div class="reading-book">
-                <a href="https://openlibrary.org/books/OL46910930M" target="_blank" rel="noopener noreferrer">
-                    <img
-                        class="book-cover"
-                        src="https://covers.openlibrary.org/b/olid/OL46910930M-L.jpg"
-                        alt="Cover of The Naked Sun by Isaac Asimov"
-                        width="112"
-                        height="168"
-                        loading="lazy"
-                    >
-                </a>
-
-                <div class="book-meta">
-                    <p class="font-bold">The Naked Sun</p>
-                    <p class="text-sm book-author">Isaac Asimov</p>
-                </div>
-            </div>
-
-            <p class="reading-note">
-                I binged a bunch of Isaac Asmiov's books last year and I took a break after
-                finishing The Caves of Steel. I just started reading The Naked
-                Sun and I'm excited to see where the story goes! I'm always
-                surprised by how relevant Asimov's books are, even though they
-                are decades old.
+        <section class="content-section">
+            <h2 class="section-heading">Coding</h2>
+            <p>
+                I downloaded PICO-8 this week, and I'm getting into game
+                development. I don't have any ideas I want to work on, but I'm
+                hoping to get some inspiration while learning the basics of game
+                development.
             </p>
-        </div>
-    </section>
+        </section>
+
+        <section class="content-section">
+            <h2 class="section-heading">Writing</h2>
+            <p>
+                I'm currently focused on writing in this blog. I feel like I've finally
+                found my groove with the topics I want to cover, and I'm excited to
+                share my thoughts and experiences with you. Expect more posts on
+                technology, photography, travel, and personal reflections.
+            </p>
+        </section>
+
+        <section class="content-section">
+            <h2 class="section-heading">Reading</h2>
+
+            <div class="reading-current">
+                <div class="reading-book">
+                    <a href="https://openlibrary.org/books/OL46910930M" target="_blank" rel="noopener noreferrer">
+                        <img
+                            class="book-cover"
+                            src="https://covers.openlibrary.org/b/olid/OL46910930M-L.jpg"
+                            alt="Cover of The Naked Sun by Isaac Asimov"
+                            width="112"
+                            height="168"
+                            loading="lazy"
+                        >
+                    </a>
+
+                    <div class="book-meta">
+                        <p class="font-bold">The Naked Sun</p>
+                        <p class="text-sm book-author">Isaac Asimov</p>
+                    </div>
+                </div>
+
+                <p class="reading-note">
+                    I binged a bunch of Isaac Asmiov's books last year and I took a break after
+                    finishing The Caves of Steel. I just started reading The Naked
+                    Sun and I'm excited to see where the story goes! I'm always
+                    surprised by how relevant Asimov's books are, even though they
+                    are decades old.
+                </p>
+            </div>
+        </section>
+    </div>
 </section>
 {% endblock %}

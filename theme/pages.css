@@ -815,6 +815,12 @@
     margin-block: calc(var(--spacing) * 2);
   }
 
+  .now-content {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 5);
+  }
+
   .reading-current {
     display: grid;
     gap: calc(var(--spacing) * 4);

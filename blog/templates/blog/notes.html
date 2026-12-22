@@ -17,7 +17,7 @@ Notes
         {% for note in notes %}
             <article class="h-entry home-note">
                 <a class="u-url home-note-link" href="{{ note.get_absolute_url }}">
-                    <span class="p-name p-summary home-note-summary">
+                    <span class="p-summary home-note-summary">
                         {{ note.body_html|striptags }}
                     </span>
                     <time class="dt-published home-note-date" datetime="{{ note.published_at|date:'c' }}">

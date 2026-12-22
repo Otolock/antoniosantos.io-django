@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.conf import settings
 from django.db.models import F
 from django.http import Http404, HttpResponseNotAllowed, JsonResponse
@@ -64,7 +66,8 @@ def tag_detail(request, slug):
 
 
 def now(request):
-    return render(request, "blog/now.html")
+    # Bump this whenever the text in now.html changes.
+    return render(request, "blog/now.html", {"last_updated": date(2026, 7, 10)})
 
 
 def subscribe(request):

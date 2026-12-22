@@ -46,22 +46,23 @@
                 {% endfor %}
             </nav>
     {% endif %}
-</article>
 
-{% if not is_preview and webmentions %}
-    <section class="post-webmentions prose prose-invert" aria-labelledby="webmentions-heading">
-        <h2 id="webmentions-heading">Webmentions</h2>
-        <ul>
-            {% for webmention in webmentions %}
-                <li>
-                    <a href="{{ webmention.source_url }}" rel="nofollow ugc">
-                        {{ webmention.title|default:webmention.source_url }}
-                    </a>
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
-{% endif %}
+    {% if not is_preview and webmentions %}
+        <section class="post-webmentions prose prose-invert" aria-labelledby="webmentions-heading">
+            <h2 id="webmentions-heading">Webmentions</h2>
+            <ul>
+                {% for webmention in webmentions %}
+                    <li class="h-cite">
+                        <a class="u-url p-name" href="{{ webmention.source_url }}" rel="nofollow ugc">{{ webmention.title|default:webmention.source_url }}</a>
+                        {% if webmention.author_name %}
+                            by <span class="p-author h-card">{{ webmention.author_name }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+</article>
 
 {% if not is_preview %}
 <nav class="feedback-actions" id="feedback-actions" aria-label="Post feedback">

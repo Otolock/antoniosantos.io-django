@@ -515,6 +515,55 @@ class PostViewTests(TestCase):
             html=True,
         )
 
+    def test_base_links_mastodon_profile_with_rel_me(self):
+        response = self.client.get(reverse("blog:home"))
+
+        self.assertContains(
+            response, '<link rel="me" href="https://mastodon.social/@otolock">'
+        )
+
+    def test_base_names_fediverse_creator(self):
+        response = self.client.get(reverse("blog:home"))
+
+        self.assertContains(
+            response,
+            '<meta name="fediverse:creator" content="@otolock@mastodon.social">',
+        )
+
+    def test_notes_have_no_microformats_name(self):
+        note = Note.objects.create(
+            body="A quick note.",
+            status=Note.PUBLISHED,
+            published_at=timezone.now(),
+        )
+
+        for url in [reverse("blog:notes"), note.get_absolute_url()]:
+            self.assertNotContains(self.client.get(url), "p-name u-url")
+            self.assertNotContains(self.client.get(url), "p-name p-summary")
+
+    def test_now_page_marks_up_a_complete_entry(self):
+        response = self.client.get(reverse("blog:now"))
+
+        self.assertContains(response, 'class="u-url" value="/now/"')
+        self.assertContains(response, 'class="p-author h-card"')
+        self.assertContains(response, 'class="e-content now-content"')
+        self.assertContains(response, 'datetime="2026-07-10">July 10, 2026</time>')
+
+    def test_webmentions_are_cites_inside_the_entry(self):
+        self.make_post()
+        Webmention.objects.create(
+            source_url="https://source.example/reply/",
+            target_url="http://testserver/live-post/",
+            author_name="Ada",
+            status=Webmention.APPROVED,
+        )
+
+        response = self.client.get(reverse("blog:post_detail", args=["live-post"]))
+        entry = response.content.decode().split("</article>")[0]
+
+        self.assertIn('<li class="h-cite">', entry)
+        self.assertIn('<span class="p-author h-card">Ada</span>', entry)
+
     def test_post_detail_lists_approved_webmentions(self):
         self.make_post()
         Webmention.objects.create(
