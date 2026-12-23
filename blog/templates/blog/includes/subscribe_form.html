@@ -4,7 +4,11 @@
     <form action="{{ form_action }}" method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="subscribe">
-        <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
+        {# Honeypot: moved off screen rather than hidden, so bots are more likely to fill it in. #}
+        <div class="form-extra" aria-hidden="true">
+            <label for="subscribe-website">Website</label>
+            <input id="subscribe-website" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
         <label for="subscribe-email">I'm not sending emails for now, but you can sign up and you'll be subscribed when I start.</label>
         {% if subscribe_result == "invalid" %}
             <p role="alert">Enter a valid email address.</p>

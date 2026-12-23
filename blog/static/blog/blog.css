@@ -398,6 +398,11 @@ section + section > .year-heading {
   font-size: var(--text-small);
 }
 
+.form-extra {
+  position: absolute;
+  left: -9999px;
+}
+
 .subscribe-fields {
   display: flex;
   flex-wrap: wrap;

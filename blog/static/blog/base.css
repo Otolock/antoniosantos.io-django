@@ -3,10 +3,10 @@
 :root {
   color-scheme: dark;
 
-  --color-background: #202324;
-  --color-surface: #292d2e;
-  --color-surface-raised: #34393a;
-  --color-border: #555e61;
+  --color-background: #1b2029;
+  --color-surface: #242b36;
+  --color-surface-raised: #2f3744;
+  --color-border: #4e5a6b;
 
   --color-text: #e8eef0;
   --color-text-strong: #f7fafb;
@@ -33,6 +33,35 @@
   --text-heading: 1.5rem;
 
   --radius-card: 0.375rem;
+}
+
+/* Light theme: the same variables with darker text and link colors */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-background: #f6f8fc;
+  --color-surface: #ebf0f8;
+  --color-surface-raised: #dfe6f2;
+  --color-border: #c0cadb;
+
+  --color-text: #202426;
+  --color-text-strong: #0d1011;
+  --color-text-muted: #465054;
+  --color-text-subtle: #596468;
+  --color-disabled: #7d878a;
+
+  --color-accent: #167a3a;
+  --color-accent-hover: #11622e;
+  --color-accent-soft: rgb(22 122 58 / 12%);
+  --color-on-accent: #ffffff;
+
+  --color-link-red: #c22525;
+  --color-link-orange: #a04c00;
+  --color-link-yellow: #7a5c00;
+  --color-link-green: #167a3a;
+  --color-link-blue: #1560b7;
+  --color-link-purple: #7439c6;
 }
 
 /* Reset: remove browser spacing so each component sets its own */
@@ -126,6 +155,31 @@ body > header > nav {
 
 body > header > nav a {
   padding-block: 0.25rem;
+}
+
+.theme-toggle {
+  margin-left: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+/* display: below would otherwise override the hidden attribute */
+.theme-toggle:not([hidden]) {
+  display: flex;
+}
+
+.theme-toggle svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Show the theme you would switch to */
+:root[data-theme="light"] .icon-sun,
+:root:not([data-theme="light"]) .icon-moon {
+  display: none;
 }
 
 body > main {
