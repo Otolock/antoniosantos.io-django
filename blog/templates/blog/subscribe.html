@@ -23,4 +23,10 @@ Subscribe
         </a>
     </div>
 </section>
+
+<section class="subscribe-section" id="subscribe" aria-labelledby="email-heading">
+    <h2 class="page-heading" id="email-heading">Email</h2>
+    {% url 'blog:subscribe' as form_action %}
+    {% include "blog/includes/subscribe_form.html" %}
+</section>
 {% endblock %}

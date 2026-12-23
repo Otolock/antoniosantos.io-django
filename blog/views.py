@@ -72,16 +72,22 @@ def now(request):
 
 
 def subscribe(request):
+    if request.method == "POST":
+        return save_subscriber(request, reverse("blog:subscribe"))
     if request.method != "GET":
-        return HttpResponseNotAllowed(["GET"])
-    return render(request, "blog/subscribe.html")
+        return HttpResponseNotAllowed(["GET", "POST"])
+    return render(
+        request,
+        "blog/subscribe.html",
+        {"subscribe_result": request.GET.get("subscribe")},
+    )
 
 
 def legacy_subscribe_redirect(request):
     return redirect("blog:subscribe", permanent=True)
 
 
-def save_subscriber(request, post):
+def save_subscriber(request, path):
     result = "ok"
     # "website" is hidden from people, so only bots fill it in.
     if not request.POST.get("website"):
@@ -89,11 +95,11 @@ def save_subscriber(request, post):
         if form.is_valid():
             Subscriber.objects.get_or_create(
                 email=form.cleaned_data["email"].lower(),
-                defaults={"source_path": post.get_absolute_url()},
+                defaults={"source_path": path},
             )
         else:
             result = "invalid"
-    return redirect(f"{post.get_absolute_url()}?subscribe={result}#subscribe")
+    return redirect(f"{path}?subscribe={result}#subscribe")
 
 
 def post_detail(request, slug):
@@ -114,7 +120,7 @@ def post_detail(request, slug):
                 return JsonResponse({"upvotes_count": post.upvotes_count})
             return redirect(f"{post.get_absolute_url()}#feedback-actions")
         if request.POST.get("action") == "subscribe":
-            return save_subscriber(request, post)
+            return save_subscriber(request, post.get_absolute_url())
 
     canonical_url = request.build_absolute_uri(post.get_absolute_url())
     webmentions = Webmention.objects.filter(

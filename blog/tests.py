@@ -778,15 +778,18 @@ class SubscribeViewTests(TestCase):
         self.assertContains(response, "Posts only")
         self.assertContains(response, reverse("blog:rss"))
         self.assertContains(response, reverse("blog:posts_rss"))
-        self.assertNotContains(response, 'type="email"')
+        self.assertContains(response, 'type="email"')
 
-    def test_subscribe_page_does_not_accept_email_signups(self):
+    def test_subscribe_page_accepts_email_signups(self):
+        url = reverse("blog:subscribe")
+
         response = self.client.post(
-            reverse("blog:subscribe"),
-            {"email": "reader@example.com"},
+            url,
+            {"action": "subscribe", "email": "reader@example.com"},
         )
 
-        self.assertEqual(response.status_code, 405)
+        self.assertRedirects(response, f"{url}?subscribe=ok#subscribe")
+        self.assertEqual(Subscriber.objects.get().source_path, url)
 
 
 @override_settings(
