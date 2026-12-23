@@ -2,6 +2,7 @@ import io
 import tempfile
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -44,21 +45,23 @@ class StrippedImageTests(SimpleTestCase):
     def test_removes_location_from_every_accepted_format(self):
         for image_format in ("JPEG", "PNG", "WEBP", "AVIF"):
             with self.subTest(image_format):
-                cleaned = stripped_image(photo(image_format))
+                cleaned = stripped_image(photo(image_format), "a")
 
                 exif, info = tags(cleaned)
                 self.assertNotIn(GPS, exif)
                 self.assertNotIn(0x010F, exif)
                 self.assertNotIn("xmp", info)
-                self.assertIsNone(stripped_image(cleaned))
+                self.assertIsNone(stripped_image(cleaned, "a"))
 
     def test_keeps_orientation(self):
-        exif, _ = tags(stripped_image(photo()))
+        exif, _ = tags(stripped_image(photo(), "a.jpg"))
 
         self.assertEqual(exif, {ORIENTATION: 6})
 
     def test_removes_xmp_and_comments(self):
-        cleaned = stripped_image(photo(xmp=b"<x>18.46,-66.10</x>", comment=b"home"))
+        cleaned = stripped_image(
+            photo(xmp=b"<x>18.46,-66.10</x>", comment=b"home"), "a.jpg"
+        )
 
         self.assertNotIn(b"18.46", cleaned)
         self.assertNotIn(b"home", cleaned)
@@ -74,14 +77,30 @@ class StrippedImageTests(SimpleTestCase):
             comment=b"home",
         )
 
-        cleaned = stripped_image(buffer.getvalue())
+        cleaned = stripped_image(buffer.getvalue(), "a.gif")
 
         with Image.open(io.BytesIO(cleaned)) as image:
             self.assertEqual(image.n_frames, 2)
             self.assertNotIn("comment", image.info)
 
     def test_leaves_other_files_alone(self):
-        self.assertIsNone(stripped_image(b"%PDF-1.7 not an image"))
+        self.assertIsNone(stripped_image(b"%PDF-1.7 not an image", "a.pdf"))
+        video = b"\x00\x00\x00\x18ftypisom\x00\x00\x00\x00isommp42"
+        self.assertIsNone(stripped_image(video, "a.mp4"))
+
+    def test_rejects_images_it_cannot_clean(self):
+        heic = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic"
+        uploads = {
+            "HEIC": (heic, "a.heic"),
+            "renamed HEIC": (heic, "a.pdf"),
+            "broken JPEG": (b"not a jpeg", "a.jpg"),
+            "BMP": (photo("BMP"), "a.bmp"),
+            "TIFF": (photo("TIFF"), "a.pdf"),
+        }
+
+        for label, (data, name) in uploads.items():
+            with self.subTest(label), self.assertRaises(ValidationError):
+                stripped_image(data, name)
 
 
 @override_settings(STORAGES=STORAGES)

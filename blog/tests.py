@@ -1,4 +1,5 @@
 from datetime import datetime, timezone as dt_timezone
+import io
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
@@ -10,6 +11,7 @@ from django.test import SimpleTestCase
 from bs4 import BeautifulSoup
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 import tempfile
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -36,6 +38,12 @@ TEST_STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
 }
+
+
+def image_bytes(image_format):
+    buffer = io.BytesIO()
+    Image.new("RGB", (2, 2)).save(buffer, image_format)
+    return buffer.getvalue()
 
 
 class MarkdownFootnoteTests(SimpleTestCase):
@@ -1205,7 +1213,7 @@ class PostMediaTests(TestCase):
                 title="Puerto Rican tody",
                 file=SimpleUploadedFile(
                     "private-location_DSC-0042.JPG",
-                    b"image contents",
+                    image_bytes("JPEG"),
                     content_type="image/jpeg",
                 ),
             )
@@ -1375,12 +1383,12 @@ class PostAdminTests(TestCase):
                     "files": [
                         SimpleUploadedFile(
                             "Puerto_Rican_Tody.jpg",
-                            b"first image",
+                            image_bytes("JPEG"),
                             content_type="image/jpeg",
                         ),
                         SimpleUploadedFile(
                             "bananaquit.png",
-                            b"second image",
+                            image_bytes("PNG"),
                             content_type="image/png",
                         ),
                     ]

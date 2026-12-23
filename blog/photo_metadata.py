@@ -2,9 +2,12 @@
 
 Only the orientation tag and colour profile are kept. Photos with nothing to
 remove are left byte-for-byte as they were, so running this twice is safe.
+Images that cannot be cleaned are rejected. Other files, such as PDFs and
+videos, are left alone and keep whatever metadata they have.
 """
 
 import io
+from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -14,18 +17,30 @@ from PIL import Image, JpegImagePlugin, UnidentifiedImageError
 ORIENTATION = 0x0112
 METADATA_KEYS = ("exif", "xmp", "XML:com.adobe.xmp", "comment", "photoshop")
 FORMATS = {"AVIF", "GIF", "JPEG", "MPO", "PNG", "WEBP"}
+IMAGE_EXTENSIONS = {
+    ".avif", ".bmp", ".dng", ".gif", ".heic", ".heif", ".jpeg", ".jpg",
+    ".jxl", ".png", ".tif", ".tiff", ".webp",
+}
+# Brands of the HEIF family, which Pillow cannot open without a plugin.
+HEIF_BRANDS = {
+    b"avif", b"avis", b"heic", b"heim", b"heis", b"heix", b"hevc", b"mif1",
+    b"msf1",
+}
+UNSUPPORTED = "Use an AVIF, GIF, JPEG, PNG, or WebP image."
 
 
-def stripped_image(data):
+def stripped_image(data, name):
     """Return a clean copy of the image, or None if it needs no change."""
     try:
         with Image.open(io.BytesIO(data)) as image:
-            if image.format == "TIFF":
-                raise ValidationError("Use AVIF, GIF, JPEG, PNG, or WebP.")
-            if image.format not in FORMATS or not _has_metadata(image):
+            if image.format not in FORMATS:
+                raise ValidationError(UNSUPPORTED)
+            if not _has_metadata(image):
                 return None
             return _save_without_metadata(image, data)
     except UnidentifiedImageError:
+        if Path(name).suffix.lower() in IMAGE_EXTENSIONS or _is_heif(data):
+            raise ValidationError(UNSUPPORTED)
         return None
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise ValidationError(
@@ -40,9 +55,17 @@ def stripped_upload(field_file):
 
     upload = field_file.file
     upload.seek(0)
-    data = stripped_image(upload.read())
+    data = stripped_image(upload.read(), field_file.name)
     upload.seek(0)
     return None if data is None else ContentFile(data, name=field_file.name)
+
+
+def _is_heif(data):
+    if data[4:8] != b"ftyp":
+        return False
+    size = int.from_bytes(data[:4], "big")
+    brands = [data[8:12], *(data[i : i + 4] for i in range(16, min(size, 256), 4))]
+    return any(brand in HEIF_BRANDS for brand in brands)
 
 
 def _has_metadata(image):

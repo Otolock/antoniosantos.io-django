@@ -29,7 +29,7 @@ class Command(BaseCommand):
             storage, name = field_file.storage, field_file.name
             try:
                 with storage.open(name, "rb") as stored:
-                    data = stripped_image(stored.read())
+                    data = stripped_image(stored.read(), name)
                 if data is None:
                     continue
                 if apply:
