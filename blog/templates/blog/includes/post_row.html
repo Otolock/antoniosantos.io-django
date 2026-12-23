@@ -1,6 +1,20 @@
-<li>
+<li class="link-palette-{{ palette }}">
     <article class="h-entry post-row">
-        <time class="dt-published post-date post-row-date" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:date_format }}</time>
-        <a class="p-name u-url post-row-title" href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+        <p class="post-row-heading">
+            <a class="p-name u-url post-row-title" href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+            <time class="dt-published post-date post-row-date" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"d M, Y" }}</time>
+        </p>
+        {% if post.description %}
+            <p class="p-summary post-row-description">{{ post.description }}</p>
+        {% endif %}
+        {% with tags=post.tags.all %}
+            {% if tags %}
+                <p class="post-row-tags">
+                    {% for tag in tags %}
+                        <a class="p-category" href="{% url 'blog:tag_detail' tag.slug %}">#{{ tag.name }}</a>
+                    {% endfor %}
+                </p>
+            {% endif %}
+        {% endwith %}
     </article>
 </li>

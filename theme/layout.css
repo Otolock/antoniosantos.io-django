@@ -18,10 +18,6 @@
     background: var(--color-selection);
   }
 
-  :where(a) {
-    text-underline-offset: 0.18em;
-  }
-
   :where(a, button, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
@@ -62,23 +58,8 @@
     gap: calc(var(--spacing) * 4);
   }
 
-  body > header > nav a,
-  body > footer a {
-    color: var(--color-accent-text);
-    transition:
-      color var(--default-transition-duration)
-      var(--default-transition-timing-function),
-      background-color var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
   body > header > nav a {
     padding-block: var(--spacing);
-  }
-
-  body > header > nav a:hover,
-  body > footer a:hover {
-    color: var(--color-accent-text-hover);
   }
 
   body > main {

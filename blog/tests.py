@@ -251,13 +251,17 @@ class PostViewTests(TestCase):
         self.assertContains(response, 'class="p-name u-url post-row-title"')
         self.assertContains(response, 'class="dt-published post-date post-row-date"')
 
-    def test_home_lists_posts_as_date_and_title_only(self):
-        self.make_post(description="A little context for the post.")
+    def test_home_lists_posts_with_description_and_tags(self):
+        post = self.make_post(description="A little context for the post.")
+        tag = Tag.objects.create(name="indie web", slug="indie-web")
+        post.tags.add(tag)
 
         response = self.client.get(reverse("blog:home"))
 
         self.assertContains(response, "Live post")
-        self.assertNotContains(response, "A little context for the post.")
+        self.assertContains(response, "A little context for the post.")
+        self.assertContains(response, "#indie web")
+        self.assertContains(response, reverse("blog:tag_detail", args=[tag.slug]))
 
     def test_archive_groups_posts_by_local_year_and_month(self):
         # January 1 in UTC is still December 31 in the site's time zone.
@@ -269,7 +273,7 @@ class PostViewTests(TestCase):
 
         self.assertContains(response, 'id="year-2025"')
         self.assertContains(response, '<h3 class="month-heading">December</h3>')
-        self.assertContains(response, ">31</time>")
+        self.assertContains(response, ">31 Dec, 2025</time>")
 
     def test_home_shows_posts_without_notes_or_bird_sightings(self):
         Note.objects.create(

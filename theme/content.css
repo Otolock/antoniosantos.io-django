@@ -52,40 +52,85 @@
   .post-rows {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 11);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .post-rows + .text-link {
+    align-self: flex-start;
+    margin-top: calc(var(--spacing) * 7);
+  }
+
   .post-row {
     display: flex;
-    align-items: baseline;
-    gap: calc(var(--spacing) * 4);
-  }
-
-  .post-row-date {
-    flex: none;
-    width: 12ch;
-  }
-
-  .month-heading {
-    color: var(--color-text-strong);
-    font-weight: var(--font-weight-bold);
-    margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
-  }
-
-  .post-rows-short-date .post-row-date {
-    width: 2ch;
-  }
-
-  .post-row-title {
     min-width: 0;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+
+  .post-row-heading {
     overflow-wrap: anywhere;
   }
 
-  .post-row-title:hover {
-    text-decoration: underline;
+  .post-row-title {
+    margin-right: calc(var(--spacing) * 2);
+    font-size: var(--text-section);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .post-row-date {
+    white-space: nowrap;
+  }
+
+  .post-row-description {
+    color: var(--color-text-muted);
+  }
+
+  .post-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing) calc(var(--spacing) * 3);
+    font-size: var(--text-small);
+  }
+
+  .post-row-tags a {
+    text-decoration-thickness: 1px;
+  }
+
+  section + section > .year-heading {
+    margin-top: calc(var(--spacing) * 16);
+  }
+
+  .year-heading {
+    color: var(--color-text-strong);
+    font-size: var(--text-heading);
+    font-weight: 800;
+    line-height: var(--leading-heading);
+  }
+
+  .month-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 6);
+    text-transform: uppercase;
+  }
+
+  .month-heading::after {
+    flex: 1;
+    border-top: 1px solid var(--color-border);
+    content: "";
+  }
+
+  .year-heading + .month-heading {
+    margin-top: calc(var(--spacing) * 4);
   }
 
   .home-note-list {
@@ -101,17 +146,12 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     gap: calc(var(--spacing) * 4);
-    color: var(--color-text);
     padding-block: calc(var(--spacing) * 3);
-    transition: color var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
-  .home-note-link:hover {
-    color: var(--color-accent-text);
+    text-decoration: none;
   }
 
   .home-note-summary {
+    text-decoration: underline 2px var(--link-color);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -129,24 +169,6 @@
     gap: calc(var(--spacing) * 4);
   }
 
-  .post-list {
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--spacing) * 4);
-  }
-
-  .post-list-item {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--spacing);
-  }
-
-  .post-list-item.with-divider {
-    border-top: 1px solid var(--color-border);
-    padding-top: calc(var(--spacing) * 5);
-  }
-
   .note-list-item {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
@@ -154,34 +176,9 @@
     padding: calc(var(--spacing) * 5);
   }
 
-  .note-list-item.with-divider {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .note-date a,
-  .post-list-title a,
-  .post-row-title,
-  .h-feed > .h-entry > :where(h2, h3) a,
-  .post-reply a,
-  .text-link {
-    color: var(--color-accent-text);
-    transition: color var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
   .note-date a,
   .post-reply-link {
     font-weight: var(--font-weight-bold);
-  }
-
-  .note-date a:hover,
-  .post-list-title a:hover,
-  .post-row-title:hover,
-  .h-feed > .h-entry > :where(h2, h3) a:hover,
-  .post-reply a:hover,
-  .post-reply-link:hover,
-  .text-link:hover {
-    color: var(--color-accent-text-hover);
   }
 
   .note-prose > :first-child {
@@ -190,12 +187,6 @@
 
   .note-prose > :last-child {
     margin-bottom: 0;
-  }
-
-  .post-list-title {
-    font-size: var(--text-section);
-    line-height: 1.35;
-    overflow-wrap: anywhere;
   }
 
   .post-date {
@@ -218,9 +209,7 @@
   }
 
   .post-reply-link {
-    color: var(--color-accent-text);
     font-family: var(--font-mono);
-    text-decoration: underline;
   }
 
   .post-entry {
@@ -264,22 +253,12 @@
     display: inline-flex;
     min-height: 2rem;
     align-items: center;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--link-color);
     border-radius: var(--radius-pill);
-    color: var(--color-accent-text);
     font-size: var(--text-small);
     line-height: 1;
     padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
-    transition:
-      border-color var(--default-transition-duration)
-      var(--default-transition-timing-function),
-      color var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
-  .tag-pill:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent-text-hover);
+    text-decoration: none;
   }
 
   .feedback-actions {
@@ -293,14 +272,12 @@
     font-size: var(--text-small);
   }
 
-  .feedback-actions a,
   .upvote-button {
     color: var(--color-accent-text);
     transition: color var(--default-transition-duration)
       var(--default-transition-timing-function);
   }
 
-  .feedback-actions a:hover,
   .upvote-button:hover {
     color: var(--color-accent-text-hover);
   }
@@ -348,15 +325,11 @@
 
   @media (min-width: 40rem) {
     .page-heading,
+    .year-heading,
     .post-title {
       font-size: var(--text-heading-large);
     }
 
-    .post-list {
-      gap: calc(var(--spacing) * 6);
-    }
-
-    .post-list-title,
     .section-heading {
       font-size: var(--text-section-large);
     }
@@ -381,7 +354,7 @@
     --tw-prose-body: var(--color-text);
     --tw-prose-headings: var(--color-text-strong);
     --tw-prose-lead: var(--color-text);
-    --tw-prose-links: var(--color-accent-text);
+    --tw-prose-links: var(--color-link);
     --tw-prose-bold: var(--color-text-strong);
     --tw-prose-counters: var(--color-text-muted);
     --tw-prose-bullets: var(--color-text-muted);
@@ -395,15 +368,6 @@
     --tw-prose-pre-bg: var(--color-surface);
     --tw-prose-th-borders: var(--color-border);
     --tw-prose-td-borders: var(--color-border);
-  }
-
-  .note-prose :where(a):hover,
-  .post-prose :where(a):hover,
-  .post-webmentions :where(a):hover,
-  .bird-detail-description :where(a):hover,
-  .sighting-notes :where(a):hover,
-  .sighting-species-description :where(a):hover {
-    color: var(--color-accent-text-hover);
   }
 
   @media (min-width: 40rem) {

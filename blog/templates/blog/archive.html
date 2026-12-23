@@ -16,13 +16,14 @@ Archive
     {% regroup posts by published_at|date:"Y" as years %}
     {% for year in years %}
         <section aria-labelledby="year-{{ year.grouper }}">
-            <h2 class="section-heading" id="year-{{ year.grouper }}">{{ year.grouper }}</h2>
+            <h2 class="year-heading" id="year-{{ year.grouper }}">{{ year.grouper }}</h2>
             {% regroup year.list by published_at|date:"F" as months %}
             {% for month in months %}
                 <h3 class="month-heading">{{ month.grouper }}</h3>
-                <ul class="post-rows post-rows-short-date">
+                <ul class="post-rows">
                     {% for post in month.list %}
-                        {% include "blog/includes/post_row.html" with date_format="d" %}
+                        {% cycle 1 2 3 4 5 6 as palette silent %}
+                        {% include "blog/includes/post_row.html" %}
                     {% endfor %}
                 </ul>
             {% endfor %}

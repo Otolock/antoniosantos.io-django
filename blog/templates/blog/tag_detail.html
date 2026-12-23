@@ -12,36 +12,27 @@
     </p>
 </section>
 
-<section class="h-feed post-list">
-    {% for post in posts %}
-        <article class="h-entry post-list-item with-divider{% if post.is_note %} note-list-item{% endif %}">
+<section class="h-feed">
+    <ul class="post-rows">
+        {% for post in posts %}
+            {% cycle 1 2 3 4 5 6 as palette silent %}
             {% if post.is_note %}
-                <p class="post-date note-date">
-                    <a class="u-url" href="{{ post.get_absolute_url }}">
-                        <time class="dt-published" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y \a\t g:i A" }}</time>
-                    </a>
-                </p>
-                <div class="e-content p-summary prose prose-invert note-prose">{{ post.body_html|safe }}</div>
+                <li class="link-palette-{{ palette }}">
+                    <article class="h-entry post-row note-list-item">
+                        <p class="post-date note-date">
+                            <a class="u-url" href="{{ post.get_absolute_url }}">
+                                <time class="dt-published" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y \a\t g:i A" }}</time>
+                            </a>
+                        </p>
+                        <div class="e-content p-summary prose prose-invert note-prose">{{ post.body_html|safe }}</div>
+                    </article>
+                </li>
             {% else %}
-            <p class="post-date">
-                <time class="dt-published" datetime="{{ post.published_at|date:'c' }}">
-                    {{ post.published_at|date:"F j, Y" }}
-                </time>
-            </p>
-
-            <h2 class="post-list-title">
-                <a class="p-name u-url" href="{% url 'blog:post_detail' post.slug %}">
-                    {{ post.title }}
-                </a>
-            </h2>
-
-            {% if post.description %}
-                <p class="p-summary">{{ post.description }}</p>
+                {% include "blog/includes/post_row.html" %}
             {% endif %}
-            {% endif %}
-        </article>
-    {% empty %}
-        <p>No published posts or notes with this tag yet.</p>
-    {% endfor %}
+        {% empty %}
+            <li>No published posts or notes with this tag yet.</li>
+        {% endfor %}
+    </ul>
 </section>
 {% endblock %}

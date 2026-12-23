@@ -35,12 +35,12 @@ def published_entries():
 
 
 def home(request):
-    posts = published_posts()[:10]
+    posts = published_posts().prefetch_related("tags")[:10]
     return render(request, "blog/home.html", {"posts": posts})
 
 
 def archive(request):
-    posts = published_posts()
+    posts = published_posts().prefetch_related("tags")
     return render(request, "blog/archive.html", {"posts": posts})
 
 
@@ -56,7 +56,7 @@ def tag_detail(request, slug):
     tag = get_object_or_404(Tag, slug=slug)
     posts = sorted(
         [
-            *published_posts().filter(tags=tag).distinct(),
+            *published_posts().filter(tags=tag).distinct().prefetch_related("tags"),
             *published_notes().filter(tags=tag).distinct(),
         ],
         key=lambda entry: entry.published_at,

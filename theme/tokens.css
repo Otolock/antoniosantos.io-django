@@ -9,6 +9,14 @@
   --color-green: #2dbe60;
   --color-green-hover: #43c96a;
 
+  /* Link underlines */
+  --color-link-red: #ff6b6b;
+  --color-link-orange: #ff9f43;
+  --color-link-yellow: #ffd93d;
+  --color-link-green: var(--color-green);
+  --color-link-blue: #4da3ff;
+  --color-link-purple: #b98aff;
+
   /* Semantic colors */
   --color-background: var(--color-graphite);
   --color-surface: var(--color-graphite-surface);
@@ -17,6 +25,7 @@
   --color-text-strong: #f7fafb;
   --color-text-muted: #c5cdd0;
   --color-text-subtle: #aab5b9;
+  --color-link: var(--color-text-strong);
   --color-border: var(--color-graphite-border);
   --color-accent: var(--color-green);
   --color-accent-hover: var(--color-green-hover);

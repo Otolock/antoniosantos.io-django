@@ -121,16 +121,6 @@
     line-height: var(--leading-compact);
   }
 
-  .photo-license a {
-    color: var(--color-accent-text);
-    text-decoration: underline;
-    text-underline-offset: 0.14em;
-  }
-
-  .photo-license a:hover {
-    color: var(--color-accent-text-hover);
-  }
-
   .bird-card-body {
     display: flex;
     flex-direction: column;
@@ -177,14 +167,6 @@
   .birdex-breadcrumbs li + li::before {
     color: var(--color-text-subtle);
     content: "→";
-  }
-
-  .birdex-breadcrumbs a {
-    color: var(--color-accent-text);
-  }
-
-  .birdex-breadcrumbs a:hover {
-    color: var(--color-accent-text-hover);
   }
 
   .bird-detail-page {
@@ -271,12 +253,7 @@
   }
 
   .bird-detail-reference a {
-    color: var(--color-accent-text);
     font-weight: var(--font-weight-bold);
-  }
-
-  .bird-detail-reference a:hover {
-    color: var(--color-accent-text-hover);
   }
 
   .bird-sightings {
@@ -782,12 +759,7 @@
   }
 
   .links-note a {
-    color: var(--color-accent-text);
     font-weight: var(--font-weight-bold);
-  }
-
-  .links-note a:hover {
-    color: var(--color-accent-text-hover);
   }
 
   @media (min-width: 40rem) {
@@ -867,8 +839,8 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
-    color: var(--color-text);
     padding: calc(var(--spacing) * 4);
+    text-decoration: none;
     transition:
       border-color var(--default-transition-duration)
       var(--default-transition-timing-function),
@@ -882,7 +854,9 @@
   }
 
   .rss-feed-card-title {
-    color: var(--color-accent-text);
+    align-self: flex-start;
+    color: var(--color-link);
+    text-decoration: underline 2px var(--link-color);
     font-size: var(--text-section);
     font-weight: var(--font-weight-bold);
   }
@@ -948,14 +922,7 @@
   }
 
   .indieauth-client a {
-    color: var(--color-accent-text);
     overflow-wrap: anywhere;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .indieauth-client a:hover {
-    color: var(--color-accent-text-hover);
   }
 
   .indieauth-client-id,
