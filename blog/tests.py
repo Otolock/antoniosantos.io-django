@@ -514,6 +514,16 @@ class PostViewTests(TestCase):
 
         self.assertFalse(Subscriber.objects.exists())
 
+    def test_post_detail_renders_fenced_code_inside_details(self):
+        post = self.make_post(
+            body="<details>\n<summary>More</summary>\n\n```swift\nlet x = 1\n```\n\n</details>",
+        )
+
+        response = self.client.get(reverse("blog:post_detail", args=[post.slug]))
+
+        self.assertContains(response, "<summary>More</summary>")
+        self.assertContains(response, "<pre><code>let x = 1")
+
     def test_post_detail_marks_post_as_microformats_entry(self):
         self.make_post()
 

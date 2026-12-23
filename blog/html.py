@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, Comment
@@ -10,6 +11,7 @@ ALLOWED_TAGS = {
     "blockquote",
     "br",
     "code",
+    "details",
     "em",
     "h1",
     "h2",
@@ -25,6 +27,7 @@ ALLOWED_TAGS = {
     "pre",
     "source",
     "strong",
+    "summary",
     "sup",
     "ul",
     "video",
@@ -46,7 +49,12 @@ SAFE_SCHEMES = {"http", "https", "mailto"}
 
 
 def render_markdown(body):
-    soup = BeautifulSoup(markdown(body, extensions=["footnotes"]), "html.parser")
+    # Markdown is skipped inside HTML blocks unless the block asks for it.
+    body = re.sub(r"(?m)^<details>[ \t\r]*$", '<details markdown="1">', body)
+    soup = BeautifulSoup(
+        markdown(body, extensions=["footnotes", "fenced_code", "md_in_html"]),
+        "html.parser",
+    )
     # A footnote containing only a source URL should link to that source.
     for paragraph in soup.select(".footnote li > p"):
         node = paragraph.contents[0] if paragraph.contents else None

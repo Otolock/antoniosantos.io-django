@@ -1,7 +1,7 @@
 /* Styles for written content: posts, notes, webmentions and bird descriptions */
 
 .prose {
-  line-height: 1.75;
+  line-height: 1.65;
 }
 
 .post-prose {
@@ -10,8 +10,7 @@
 
 @media (min-width: 40rem) {
   .post-prose {
-    font-size: 1.0625rem;
-    line-height: 1.65;
+    font-size: 1.125rem;
   }
 }
 
@@ -40,16 +39,11 @@
   margin-block: 1.6em;
   padding-left: 1em;
   border-left: 0.25rem solid var(--color-border);
-  color: var(--color-text-strong);
-  font-style: italic;
+  color: var(--color-text-muted);
 }
 
-.prose blockquote p:first-of-type::before {
-  content: open-quote;
-}
-
-.prose blockquote p:last-of-type::after {
-  content: close-quote;
+.prose p {
+  text-wrap: pretty;
 }
 
 /* Headings */
@@ -57,22 +51,23 @@
 .prose :is(h1, h2, h3, h4) {
   color: var(--color-text-strong);
   font-weight: 700;
+  text-wrap: balance;
 }
 
 .prose h1 {
-  margin-block: 2em 1em;
+  margin-block: 1.8em 0.6em;
   font-size: 1.4em;
   line-height: 1.3;
 }
 
 .prose h2 {
-  margin-block: 2em 1em;
+  margin-block: 1.8em 0.6em;
   font-size: 1.25em;
   line-height: 1.35;
 }
 
 .prose h3 {
-  margin-block: 1.6em 0.6em;
+  margin-block: 1.6em 0.5em;
   font-size: 1.125em;
   line-height: 1.5;
 }
@@ -98,7 +93,7 @@
 }
 
 .prose li {
-  margin-block: 0.5em;
+  margin-block: 0.35em;
   padding-left: 0.375em;
 }
 
@@ -114,19 +109,17 @@
 
 .prose :is(img, video) {
   margin-block: 2em;
+  border-radius: var(--radius-card);
 }
 
 /* Code */
 
 .prose code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--color-surface-raised);
   color: var(--color-text-strong);
   font-size: 0.875em;
-  font-weight: 700;
-}
-
-.prose code::before,
-.prose code::after {
-  content: "`";
 }
 
 .prose pre {
@@ -140,14 +133,23 @@
 }
 
 .prose pre code {
+  padding: 0;
+  background: none;
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
 }
 
-.prose pre code::before,
-.prose pre code::after {
-  content: none;
+.prose details {
+  margin-block: 1.25em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.prose summary {
+  cursor: pointer;
+  font-weight: 700;
 }
 
 /* Inside a link, keep the link's own color so hovering still works */
