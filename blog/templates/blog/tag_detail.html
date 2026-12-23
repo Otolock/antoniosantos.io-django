@@ -24,7 +24,7 @@
                                 <time class="dt-published" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y \a\t g:i A" }}</time>
                             </a>
                         </p>
-                        <div class="e-content p-summary prose prose-invert note-prose">{{ post.body_html|safe }}</div>
+                        <div class="e-content p-summary prose">{{ post.body_html|safe }}</div>
                     </article>
                 </li>
             {% else %}

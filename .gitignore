@@ -3,10 +3,7 @@ __pycache__/
 .venv/
 .env
 *.sqlite3*
-node_modules/
 staticfiles/
 media/
 .DS_Store
 tmp/
-
-blog/static/blog/style.css

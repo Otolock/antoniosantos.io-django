@@ -1,6 +1,11 @@
 {% extends "blog/base.html" %}
+{% load static %}
 
 {% block title %}Birdex — Antonio's Blog{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'birdex/birdex.css' %}">
+{% endblock %}
 
 {% block content %}
   <section class="birdex-page">

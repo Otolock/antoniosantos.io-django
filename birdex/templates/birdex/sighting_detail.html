@@ -1,6 +1,11 @@
 {% extends "blog/base.html" %}
+{% load static %}
 
 {% block title %}{{ sighting.bird.common_name }} sighting — Birdex{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'birdex/birdex.css' %}">
+{% endblock %}
 
 {% block content %}
 <article class="h-entry sighting-page">

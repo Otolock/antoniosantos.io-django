@@ -1,0 +1,254 @@
+/* Variables */
+
+:root {
+  color-scheme: dark;
+
+  --color-background: #202324;
+  --color-surface: #292d2e;
+  --color-surface-raised: #34393a;
+  --color-border: #555e61;
+
+  --color-text: #e8eef0;
+  --color-text-strong: #f7fafb;
+  --color-text-muted: #c5cdd0;
+  --color-text-subtle: #aab5b9;
+  --color-disabled: #899497;
+
+  --color-accent: #2dbe60;
+  --color-accent-hover: #43c96a;
+  --color-accent-soft: rgb(45 190 96 / 18%);
+  --color-on-accent: #111416;
+
+  --color-link-red: #ff6b6b;
+  --color-link-orange: #ff9f43;
+  --color-link-yellow: #ffd93d;
+  --color-link-green: #2dbe60;
+  --color-link-blue: #4da3ff;
+  --color-link-purple: #b98aff;
+
+  --font-body: "Atkinson Hyperlegible Next", Verdana, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --text-small: 0.875rem;
+  --text-section: 1.125rem;
+  --text-heading: 1.5rem;
+
+  --radius-card: 0.375rem;
+}
+
+/* Reset: remove browser spacing so each component sets its own */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img, video, audio {
+  display: block;
+  max-width: 100%;
+}
+
+img, video {
+  height: auto;
+}
+
+button {
+  background: transparent;
+  font: inherit;
+}
+
+code, pre {
+  font-family: var(--font-mono);
+  font-size: 1em;
+}
+
+sup {
+  position: relative;
+  top: -0.5em;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+/* Page layout */
+
+html {
+  background: var(--color-background);
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+}
+
+body {
+  display: flex;
+  width: min(100% - 2.5rem, 45rem);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding-block: 1.25rem;
+  flex-direction: column;
+  gap: 2rem;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+
+body > header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+body > header > h1 {
+  color: var(--color-text-strong);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+body > header > nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+body > header > nav a {
+  padding-block: 0.25rem;
+}
+
+body > main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+body > footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+@media (min-width: 40rem) {
+  body {
+    width: min(100% - 4rem, 45rem);
+    padding-block: 2rem;
+    gap: 2.25rem;
+  }
+
+  body > main {
+    gap: 2.5rem;
+  }
+}
+
+::selection {
+  background: rgb(45 190 96 / 45%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Links */
+
+/* :where() keeps these rules weak, so any class can override them. */
+:where(a[href]) {
+  color: var(--color-text-strong);
+  text-decoration: underline 2px var(--link-color);
+  text-underline-offset: 0.25em;
+  transition: color 150ms ease;
+}
+
+:where(a[href]:hover) {
+  color: var(--link-color);
+}
+
+/* Underline colors. Each link picks a color by its position among its
+   siblings; a .link-palette-N class (or the matching :nth-child below) shifts
+   the starting color so neighboring blocks differ. */
+:root {
+  --link-1: var(--color-link-red);
+  --link-2: var(--color-link-blue);
+  --link-3: var(--color-link-yellow);
+  --link-4: var(--color-link-purple);
+  --link-5: var(--color-link-green);
+  --link-6: var(--color-link-orange);
+}
+
+.link-palette-2,
+.prose > :nth-child(6n + 2),
+:is(.prose, .birdex-breadcrumbs) li:nth-child(6n + 2) {
+  --link-1: var(--color-link-blue);
+  --link-2: var(--color-link-yellow);
+  --link-3: var(--color-link-purple);
+  --link-4: var(--color-link-green);
+  --link-5: var(--color-link-orange);
+  --link-6: var(--color-link-red);
+}
+
+.link-palette-3,
+.prose > :nth-child(6n + 3),
+:is(.prose, .birdex-breadcrumbs) li:nth-child(6n + 3) {
+  --link-1: var(--color-link-yellow);
+  --link-2: var(--color-link-purple);
+  --link-3: var(--color-link-green);
+  --link-4: var(--color-link-orange);
+  --link-5: var(--color-link-red);
+  --link-6: var(--color-link-blue);
+}
+
+.link-palette-4,
+.prose > :nth-child(6n + 4),
+:is(.prose, .birdex-breadcrumbs) li:nth-child(6n + 4) {
+  --link-1: var(--color-link-purple);
+  --link-2: var(--color-link-green);
+  --link-3: var(--color-link-orange);
+  --link-4: var(--color-link-red);
+  --link-5: var(--color-link-blue);
+  --link-6: var(--color-link-yellow);
+}
+
+.link-palette-5,
+.prose > :nth-child(6n + 5),
+:is(.prose, .birdex-breadcrumbs) li:nth-child(6n + 5) {
+  --link-1: var(--color-link-green);
+  --link-2: var(--color-link-orange);
+  --link-3: var(--color-link-red);
+  --link-4: var(--color-link-blue);
+  --link-5: var(--color-link-yellow);
+  --link-6: var(--color-link-purple);
+}
+
+.link-palette-6,
+.prose > :nth-child(6n + 6),
+:is(.prose, .birdex-breadcrumbs) li:nth-child(6n + 6) {
+  --link-1: var(--color-link-orange);
+  --link-2: var(--color-link-red);
+  --link-3: var(--color-link-blue);
+  --link-4: var(--color-link-yellow);
+  --link-5: var(--color-link-purple);
+  --link-6: var(--color-link-green);
+}
+
+a { --link-color: var(--link-1); }
+a:nth-of-type(6n + 2) { --link-color: var(--link-2); }
+a:nth-of-type(6n + 3) { --link-color: var(--link-3); }
+a:nth-of-type(6n + 4) { --link-color: var(--link-4); }
+a:nth-of-type(6n + 5) { --link-color: var(--link-5); }
+a:nth-of-type(6n + 6) { --link-color: var(--link-6); }

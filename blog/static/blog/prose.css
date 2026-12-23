@@ -1,0 +1,168 @@
+/* Styles for written content: posts, notes, webmentions and bird descriptions */
+
+.prose {
+  line-height: 1.75;
+}
+
+.post-prose {
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  .post-prose {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+}
+
+.post-webmentions {
+  max-width: 65ch;
+}
+
+/* Text */
+
+.prose p {
+  margin-block: 1.25em;
+}
+
+.prose strong {
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.prose hr {
+  margin-block: 3em;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.prose blockquote {
+  margin-block: 1.6em;
+  padding-left: 1em;
+  border-left: 0.25rem solid var(--color-border);
+  color: var(--color-text-strong);
+  font-style: italic;
+}
+
+.prose blockquote p:first-of-type::before {
+  content: open-quote;
+}
+
+.prose blockquote p:last-of-type::after {
+  content: close-quote;
+}
+
+/* Headings */
+
+.prose :is(h1, h2, h3, h4) {
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.prose h1 {
+  margin-bottom: 0.89em;
+  font-size: 2.25em;
+  font-weight: 800;
+  line-height: 1.11;
+}
+
+.prose h2 {
+  margin-block: 2em 1em;
+  font-size: 1.5em;
+  line-height: 1.33;
+}
+
+.prose h3 {
+  margin-block: 1.6em 0.6em;
+  font-size: 1.25em;
+  line-height: 1.6;
+}
+
+.prose h4 {
+  margin-block: 1.5em 0.5em;
+  line-height: 1.5;
+}
+
+/* Lists */
+
+.prose :is(ul, ol) {
+  margin-block: 1.25em;
+  padding-left: 1.625em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin-block: 0.5em;
+  padding-left: 0.375em;
+}
+
+.prose li::marker {
+  color: var(--color-text-muted);
+}
+
+.prose li :is(ul, ol) {
+  margin-block: 0.75em;
+}
+
+/* Images and video */
+
+.prose :is(img, video) {
+  margin-block: 2em;
+}
+
+/* Code */
+
+.prose code {
+  color: var(--color-text-strong);
+  font-size: 0.875em;
+  font-weight: 700;
+}
+
+.prose code::before,
+.prose code::after {
+  content: "`";
+}
+
+.prose pre {
+  margin-block: 1.71em;
+  padding: 0.86em 1.14em;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font-size: 0.875em;
+  line-height: 1.71;
+  overflow-x: auto;
+}
+
+.prose pre code {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.prose pre code::before,
+.prose pre code::after {
+  content: none;
+}
+
+/* Inside a link, keep the link's own color so hovering still works */
+.prose a :is(strong, code) {
+  color: inherit;
+}
+
+/* No extra space at the edges, or straight after a heading or rule */
+
+.prose :is(h2, h3, h4, hr) + *,
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}

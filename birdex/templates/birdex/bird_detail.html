@@ -1,6 +1,11 @@
 {% extends "blog/base.html" %}
+{% load static %}
 
 {% block title %}{{ bird.common_name }} — Birdex{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'birdex/birdex.css' %}">
+{% endblock %}
 
 {% block content %}
 <article class="bird-detail-page">

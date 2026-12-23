@@ -1,6 +1,11 @@
 {% extends "blog/base.html" %}
+{% load static %}
 
 {% block title %}Authorize {{ client_metadata.client_name }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'indieauth/indieauth.css' %}">
+{% endblock %}
 
 {% block content %}
 <section class="indieauth-consent">

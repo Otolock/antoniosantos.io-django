@@ -491,7 +491,7 @@ class PostViewTests(TestCase):
         self.assertContains(response, 'class="u-url" value="http://testserver/live-post/"')
         self.assertContains(response, 'class="dt-published"')
         self.assertContains(response, 'class="p-summary" value="A live post"')
-        self.assertContains(response, 'class="e-content prose prose-invert post-prose"')
+        self.assertContains(response, 'class="e-content prose post-prose"')
 
     def test_home_bio_includes_author_h_card(self):
         self.make_post()

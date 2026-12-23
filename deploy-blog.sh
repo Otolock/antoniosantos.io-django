@@ -9,9 +9,8 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 
-deno install
-
-deno task tailwind:build
+# Left over from the old Tailwind build; it breaks collectstatic if it stays.
+rm -f blog/static/blog/style.css
 
 python manage.py migrate
 python manage.py publish_birdex_robots

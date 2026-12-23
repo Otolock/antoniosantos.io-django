@@ -1,0 +1,115 @@
+.indieauth-consent,
+.indieauth-error {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.indieauth-consent h1,
+.indieauth-error h1 {
+  color: var(--color-text-strong);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.indieauth-consent h2 {
+  color: var(--color-text-strong);
+  font-size: var(--text-section);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.indieauth-consent strong {
+  color: var(--color-text-strong);
+}
+
+.indieauth-client {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-block: 1px solid var(--color-border);
+  padding-block: 1.25rem;
+}
+
+.indieauth-logo {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.25rem;
+  object-fit: contain;
+}
+
+.indieauth-client-name {
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.indieauth-client a {
+  overflow-wrap: anywhere;
+}
+
+.indieauth-client-id,
+.indieauth-redirect {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.indieauth-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.indieauth-scopes li {
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-text);
+  padding: 0.375rem 0.625rem;
+}
+
+.indieauth-consent code {
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.indieauth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.indieauth-actions button {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-accent);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.indieauth-actions button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+}
+
+.indieauth-actions .btn-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.indieauth-actions .btn-primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+  color: var(--color-on-accent);
+}

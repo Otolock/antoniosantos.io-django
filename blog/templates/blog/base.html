@@ -17,7 +17,11 @@
     {% else %}
         <link rel="webmention" href="{% url 'webmentions:receive' %}">
     {% endif %}
-    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/base.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/prose.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/blog.css' %}">
+    {% block styles %}{% endblock %}
     {% if not is_preview %}
         <script defer src="https://analytics.antoniosantos.io/script.js" data-website-id="c267309b-63c5-42d9-ac9e-423f4b7829ad"></script>
     {% endif %}
@@ -37,7 +41,7 @@
     </header>
 
     {% if messages %}
-        <section class="space-y-2" aria-label="Messages">
+        <section class="messages" aria-label="Messages">
             {% for message in messages %}
                 <p class="message">
                     {{ message }}
