@@ -20,7 +20,7 @@ from birdex.models import Bird, Sighting, SightingPhoto
 
 from . import llm
 from .feeds import LEGACY_RSS_GUID_SLUGS
-from .models import Note, Post, PostMedia, Tag
+from .models import Note, Post, PostMedia, Tag, Subscriber
 from webmentions.models import Webmention
 
 
@@ -475,6 +475,44 @@ class PostViewTests(TestCase):
         self.assertNotContains(response, "Draft tagged post")
         self.assertNotContains(response, "Scheduled tagged post")
         self.assertNotContains(response, "Other tag post")
+
+    def test_post_detail_shows_subscribe_box_only_for_pitirre_posts(self):
+        post = self.make_post()
+        url = reverse("blog:post_detail", args=[post.slug])
+
+        self.assertNotContains(self.client.get(url), 'class="subscribe-box"')
+
+        post.tags.add(Tag.objects.create(name="pitirre-post", slug="pitirre-post"))
+
+        self.assertContains(self.client.get(url), 'class="subscribe-box"')
+
+    def test_subscribe_box_saves_one_normalized_email(self):
+        post = self.make_post()
+        url = reverse("blog:post_detail", args=[post.slug])
+
+        for email in ("Reader@Example.com", "reader@example.com"):
+            response = self.client.post(url, {"action": "subscribe", "email": email})
+            self.assertRedirects(
+                response,
+                f"{url}?subscribe=ok#subscribe",
+                fetch_redirect_response=False,
+            )
+
+        subscriber = Subscriber.objects.get()
+        self.assertEqual(subscriber.email, "reader@example.com")
+        self.assertEqual(subscriber.source_path, url)
+
+    def test_subscribe_box_ignores_invalid_and_bot_submissions(self):
+        post = self.make_post()
+        url = reverse("blog:post_detail", args=[post.slug])
+
+        self.client.post(url, {"action": "subscribe", "email": "nope"})
+        self.client.post(
+            url,
+            {"action": "subscribe", "email": "bot@example.com", "website": "spam"},
+        )
+
+        self.assertFalse(Subscriber.objects.exists())
 
     def test_post_detail_marks_post_as_microformats_entry(self):
         self.make_post()

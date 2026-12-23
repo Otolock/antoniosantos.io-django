@@ -47,6 +47,29 @@
             </nav>
     {% endif %}
 
+    {% if show_subscribe_box and not is_preview %}
+        <aside class="subscribe-box" id="subscribe" aria-label="Subscribe">
+            {% if subscribe_result == "ok" %}
+                <p role="status">Thanks, you're signed up. You'll be subscribed when I start sending emails.</p>
+            {% else %}
+                <form action="{{ post.get_absolute_url }}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="subscribe">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
+                    <label for="subscribe-email">I'm not sending emails for now, but you can sign up and you'll be subscribed when I start.</label>
+                    {% if subscribe_result == "invalid" %}
+                        <p role="alert">Enter a valid email address.</p>
+                    {% endif %}
+                    <div class="subscribe-fields">
+                        <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+                        <button type="submit">Subscribe</button>
+                    </div>
+                </form>
+            {% endif %}
+            <p>Or <a href="{% url 'blog:subscribe' %}">follow via RSS</a>.</p>
+        </aside>
+    {% endif %}
+
     {% if not is_preview and webmentions %}
         <section class="post-webmentions prose" aria-labelledby="webmentions-heading">
             <h2 id="webmentions-heading">Webmentions</h2>

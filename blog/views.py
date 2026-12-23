@@ -8,7 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from .models import Note, Post, PostMedia, Tag
+from .forms import SubscribeForm
+from .models import Note, Post, PostMedia, Subscriber, Tag
 from webmentions.models import Webmention
 
 
@@ -80,6 +81,21 @@ def legacy_subscribe_redirect(request):
     return redirect("blog:subscribe", permanent=True)
 
 
+def save_subscriber(request, post):
+    result = "ok"
+    # "website" is hidden from people, so only bots fill it in.
+    if not request.POST.get("website"):
+        form = SubscribeForm(request.POST)
+        if form.is_valid():
+            Subscriber.objects.get_or_create(
+                email=form.cleaned_data["email"].lower(),
+                defaults={"source_path": post.get_absolute_url()},
+            )
+        else:
+            result = "invalid"
+    return redirect(f"{post.get_absolute_url()}?subscribe={result}#subscribe")
+
+
 def post_detail(request, slug):
     post = get_object_or_404(
         Post,
@@ -97,6 +113,8 @@ def post_detail(request, slug):
             if request.headers.get("x-requested-with") == "fetch":
                 return JsonResponse({"upvotes_count": post.upvotes_count})
             return redirect(f"{post.get_absolute_url()}#feedback-actions")
+        if request.POST.get("action") == "subscribe":
+            return save_subscriber(request, post)
 
     canonical_url = request.build_absolute_uri(post.get_absolute_url())
     webmentions = Webmention.objects.filter(
@@ -109,6 +127,7 @@ def post_detail(request, slug):
         ],
         status=Webmention.APPROVED,
     ).order_by("created_at")
+    post_tags = post.tags.all()
     return render(
         request,
         "blog/post_detail.html",
@@ -116,7 +135,9 @@ def post_detail(request, slug):
             "post": post,
             "canonical_url": canonical_url,
             "webmentions": webmentions,
-            "post_tags": post.tags.all(),
+            "post_tags": post_tags,
+            "show_subscribe_box": any(tag.slug == "pitirre-post" for tag in post_tags),
+            "subscribe_result": request.GET.get("subscribe"),
         },
     )
 
