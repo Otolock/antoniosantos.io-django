@@ -24,8 +24,15 @@ class PublishableContentAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         if "_publish_now" in request.POST:
+            # Check the stored row: obj already carries the submitted form values.
+            already_live = change and type(obj).objects.filter(
+                pk=obj.pk,
+                status=obj.PUBLISHED,
+                published_at__lte=timezone.now(),
+            ).exists()
             obj.status = obj.PUBLISHED
-            obj.published_at = timezone.now()
+            if not already_live:
+                obj.published_at = timezone.now()
         super().save_model(request, obj, form, change)
 
     @admin.action(description="Publish selected content")

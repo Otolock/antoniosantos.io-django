@@ -1399,6 +1399,38 @@ class PostAdminTests(TestCase):
                         self.assertFalse(item.slug.startswith("note-draft-"))
         self.assertEqual(send.call_count, 2)
 
+    @patch("blog.admin.send_webmentions_for_post_async")
+    def test_publish_now_keeps_publish_time_of_published_content(self, send):
+        published_at = datetime(2026, 1, 1, 12, 30, tzinfo=dt_timezone.utc)
+        local = timezone.localtime(published_at)
+        for model in (Post, Note):
+            with self.subTest(model=model.__name__):
+                name = model._meta.model_name
+                item = model.objects.create(
+                    body="Old content",
+                    slug=f"already-published-{name}",
+                    status=model.PUBLISHED,
+                    published_at=published_at,
+                )
+                data = {
+                    "body": "Updated content",
+                    "status": model.PUBLISHED,
+                    "published_at_0": f"{local:%Y-%m-%d}",
+                    "published_at_1": f"{local:%H:%M:%S}",
+                    "_publish_now": "Publish now",
+                }
+                if model is Post:
+                    data.update(title="Published", slug=item.slug, upvotes_count=0)
+
+                response = self.client.post(
+                    reverse(f"admin:blog_{name}_change", args=[item.pk]), data
+                )
+
+                self.assertEqual(response.status_code, 302)
+                item.refresh_from_db()
+                self.assertEqual(item.body, "Updated content")
+                self.assertEqual(item.published_at, published_at)
+
     def test_publish_now_requires_valid_content(self):
         for model in (Post, Note):
             with self.subTest(model=model.__name__):
